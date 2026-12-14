@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกแบบฟอร์ม — เครื่องบรรจุ 1 Kg</title>
+    
+    <!-- โหลดฟอนต์ภาษาไทย Prompt จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Tailwind CSS ผ่าน CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ตั้งค่าพื้นฐานและฟอนต์ */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            transition: background 0.6s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s ease;
+        }
+
+        /* พื้นหลังไล่สีสดใส (โหมดสว่าง - ค่าเริ่มต้น) */
+        body.light-mode {
+            background: linear-gradient(135deg, #e0f7fa 0%, #ede7f6 45%, #fce4ec 80%, #fff3e0 100%);
+            color: #1e293b;
+        }
+
+        /* พื้นหลังโหมดมืด (Neon Dark Glass) */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0b1021 0%, #151130 50%, #1d0f2e 100%);
+            color: #f8fafc;
+        }
+
+        /* ลูกบอลแสง Aurora Blobs ที่ลอยเคลื่อนไหวอย่างนุ่มนวล */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(75px);
+            z-index: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            will-change: transform;
+        }
+
+        .orb-1 {
+            width: 45vw;
+            height: 45vw;
+            max-width: 520px;
+            max-height: 520px;
+            top: -12%;
+            left: -10%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.75) 0%, rgba(59, 130, 246, 0.4) 70%, transparent 100%);
+            animation: floatOrb1 16s ease-in-out infinite alternate;
+        }
+
+        .orb-2 {
+            width: 42vw;
+            height: 42vw;
+            max-width: 480px;
+            max-height: 480px;
+            bottom: -15%;
+            right: -8%;
+            background: radial-gradient(circle, rgba(244, 114, 182, 0.75) 0%, rgba(168, 85, 247, 0.45) 70%, transparent 100%);
+            animation: floatOrb2 18s ease-in-out infinite alternate;
+        }
+
+        .orb-3 {
+            width: 35vw;
+            height: 35vw;
+            max-width: 400px;
+            max-height: 400px;
+            top: 35%;
+            left: 55%;
+            background: radial-gradient(circle, rgba(251, 146, 60, 0.65) 0%, rgba(244, 63, 94, 0.35) 70%, transparent 100%);
+            animation: floatOrb3 20s ease-in-out infinite alternate;
+        }
+
+        body.dark-mode .orb-1 {
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.55) 0%, rgba(79, 70, 229, 0.3) 70%, transparent 100%);
+        }
+        body.dark-mode .orb-2 {
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.55) 0%, rgba(147, 51, 234, 0.35) 70%, transparent 100%);
+        }
+        body.dark-mode .orb-3 {
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.45) 0%, rgba(225, 29, 72, 0.25) 70%, transparent 100%);
+        }
+
+        @keyframes floatOrb1 {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(8vw, 6vh) scale(1.12); }
+            100% { transform: translate(-4vw, 12vh) scale(0.95); }
+        }
+
+        @keyframes floatOrb2 {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-10vw, -8vh) scale(1.15); }
+            100% { transform: translate(5vw, -12vh) scale(0.92); }
+        }
+
+        @keyframes floatOrb3 {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-12vw, 8vh) scale(1.1); }
+            100% { transform: translate(6vw, -6vh) scale(0.9); }
+        }
+
+        /* การ์ดหลักสไตล์ Glassmorphism */
+        .glass-card-wrapper {
+            perspective: 1200px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.42);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 
+                0 25px 50px -12px rgba(31, 38, 135, 0.14),
+                inset 0 1px 1px rgba(255, 255, 255, 0.85),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.25);
+            transform-style: preserve-3d;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        body.dark-mode .glass-card {
+            background: rgba(20, 24, 48, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.55),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+        }
+
+        /* ปุ่มสลับโหมด Glassy Pill */
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 8px 24px rgba(31, 38, 135, 0.1);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        body.dark-mode .glass-pill {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-pill:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        /* ปุ่มหลัก 2 ปุ่ม (Hero Glassy Buttons) */
+        .hero-btn {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+            transform: translateZ(20px);
+        }
+
+        /* ปุ่มที่ 1: ธีมฟ้า-คราม-ไซอันสดใส */
+        .btn-theme-1 {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.82) 0%, rgba(59, 130, 246, 0.85) 50%, rgba(99, 102, 241, 0.88) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 
+                0 12px 28px -6px rgba(14, 165, 233, 0.45),
+                inset 0 1px 2px rgba(255, 255, 255, 0.65);
+        }
+
+        .btn-theme-1:hover {
+            transform: translateY(-5px) scale(1.03) translateZ(25px);
+            box-shadow: 
+                0 20px 40px -8px rgba(14, 165, 233, 0.65),
+                0 0 28px rgba(56, 189, 248, 0.55),
+                inset 0 1px 3px rgba(255, 255, 255, 0.85);
+            border-color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* ปุ่มที่ 2: ธีมชมพู-ม่วง-ส้มคอรัลสดใส */
+        .btn-theme-2 {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.84) 0%, rgba(168, 85, 247, 0.85) 50%, rgba(251, 113, 133, 0.88) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 
+                0 12px 28px -6px rgba(236, 72, 153, 0.45),
+                inset 0 1px 2px rgba(255, 255, 255, 0.65);
+        }
+
+        .btn-theme-2:hover {
+            transform: translateY(-5px) scale(1.03) translateZ(25px);
+            box-shadow: 
+                0 20px 40px -8px rgba(236, 72, 153, 0.65),
+                0 0 28px rgba(244, 114, 182, 0.55),
+                inset 0 1px 3px rgba(255, 255, 255, 0.85);
+            border-color: rgba(255, 255, 255, 0.85);
+        }
+
+        .hero-btn:active {
+            transform: translateY(-1px) scale(0.97) translateZ(15px);
+            transition: transform 0.1s ease;
+        }
+
+        /* แสงสะท้อนกระจกพาดผ่าน (Glossy Shimmer Sweep) */
+        .hero-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.42) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-25deg);
+            animation: autoShimmer 4.5s infinite;
+            pointer-events: none;
+        }
+
+        .btn-theme-2::before {
+            animation-delay: 2.25s;
+        }
+
+        .hero-btn:hover::before {
+            animation: hoverShimmer 0.75s ease-out;
+        }
+
+        @keyframes autoShimmer {
+            0% { left: -130%; }
+            22% { left: 160%; }
+            100% { left: 160%; }
+        }
+
+        @keyframes hoverShimmer {
+            0% { left: -130%; }
+            100% { left: 160%; }
+        }
+
+        /* เอฟเฟกต์คลื่นน้ำเมื่อคลิก (Ripple Effect) */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.55);
+            transform: scale(0);
+            animation: rippleAnim 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* แอนิเมชันเด้งของตัวเลข Badge */
+        .badge-pop {
+            animation: popScale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popScale {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
+
+        /* แถบแจ้งเตือน Toast แบบกระจกใส */
+        .glass-toast {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 15px 35px -5px rgba(31, 38, 135, 0.18);
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+        }
+
+        body.dark-mode .glass-toast {
+            background: rgba(25, 32, 60, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.55);
+        }
+
+        .toast-hidden {
+            opacity: 0;
+            transform: translate(-50%, 30px) scale(0.92);
+            pointer-events: none;
+        }
+
+        .toast-visible {
+            opacity: 1;
+            transform: translate(-50%, 0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Modal ตั้งค่าลิงก์แบบกระจกใส (Glassmorphism Modal) */
+        .glass-modal-backdrop {
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: opacity 0.3s ease;
+        }
+
+        .glass-modal-panel {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 25px 60px -12px rgba(31, 38, 135, 0.25);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+        }
+
+        body.dark-mode .glass-modal-panel {
+            background: rgba(22, 28, 54, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+            outline: none;
+        }
+
+        body.dark-mode .glass-input {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #f8fafc;
+        }
+
+        body.dark-mode .glass-input:focus {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: #38bdf8;
+        }
+
+        /* Canvas สำหรับอนุภาคประกายดาวและคอนเฟตติ */
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="light-mode min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- พื้นหลังลูกบอลแสงเรืองรอง (Floating Glowing Orbs) -->
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <!-- Canvas แสดงอนุภาคประกายดาว/คอนเฟตติ 60fps -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- แถบควบคุมมุมขวาบน: ปุ่มตั้งค่าลิงก์ + ปุ่มสลับโหมด สว่าง / มืด -->
+    <header class="fixed top-4 right-4 sm:top-6 sm:right-6 z-40 flex items-center gap-2.5">
+        <button id="openSettingsBtn" type="button" aria-label="ตั้งค่าลิงก์แบบฟอร์ม"
+            class="glass-pill flex items-center gap-2 px-3.5 py-2.5 rounded-full text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+            <svg class="w-4 h-4 text-sky-600 dark:text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            <span class="hidden sm:inline">ตั้งค่าลิงก์</span>
+        </button>
+
+        <button id="themeToggle" type="button" aria-label="สลับโหมดสีสว่างและสีมืด"
+            class="glass-pill flex items-center gap-2 px-3.5 py-2.5 rounded-full text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+            <!-- ไอคอนดวงอาทิตย์ (โหมดสว่าง) -->
+            <span id="sunIcon" class="flex items-center justify-center text-amber-500">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+                </svg>
+            </span>
+            <!-- ไอคอนพระจันทร์ (โหมดมืด) -->
+            <span id="moonIcon" class="hidden items-center justify-center text-indigo-300">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                </svg>
+            </span>
+            <span id="themeLabel" class="tracking-wide hidden sm:inline">โหมดสว่าง</span>
+        </button>
+    </header>
+
+    <!-- การ์ดหลักสไตล์ Glassmorphism พร้อมเอฟเฟกต์ 3D Tilt -->
+    <main class="glass-card-wrapper w-full max-w-2xl z-20 my-auto pt-14 sm:pt-8 pb-6">
+        <section id="tiltCard" class="glass-card rounded-[2rem] p-6 sm:p-10 text-center relative">
+            
+            <!-- แถบสถานะระบบแบบสด + นาฬิกา/วันที่ภาษาไทย Real-time -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-7 pb-4 border-b border-slate-400/20 dark:border-white/10">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 dark:bg-emerald-400/15 border border-emerald-500/30">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                        ระบบพร้อมใช้งาน
+                    </span>
+                </div>
+                <div id="liveClock" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 bg-white/45 dark:bg-white/10 px-3.5 py-1.5 rounded-full border border-white/60 dark:border-white/15">
+                    กำลังโหลดเวลา...
+                </div>
+            </div>
+
+            <!-- ไอคอนเครื่องบรรจุ/แบบฟอร์มในกรอบกระจกเรืองแสง -->
+            <div class="mx-auto w-16 h-16 sm:w-20 sm:h-20 rounded-3xl mb-5 flex items-center justify-center bg-gradient-to-br from-sky-400/30 via-indigo-400/25 to-pink-400/30 border border-white/70 dark:border-white/25 shadow-lg backdrop-blur-md">
+                <svg class="w-9 h-9 sm:w-10 sm:h-10 text-indigo-600 dark:text-cyan-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"></path>
+                </svg>
+            </div>
+
+            <!-- หัวข้อหลัก และหัวข้อย่อย -->
+            <h1 class="text-2xl sm:text-4xl font-bold tracking-tight mb-2 bg-gradient-to-r from-sky-600 via-indigo-600 to-pink-500 dark:from-cyan-300 dark:via-indigo-300 dark:to-pink-400 bg-clip-text text-transparent">
+                ระบบบันทึกแบบฟอร์ม
+            </h1>
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full mb-7 sm:mb-9 bg-white/55 dark:bg-white/10 border border-white/70 dark:border-white/20 shadow-sm">
+                <span class="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-100">
+                    เครื่องบรรจุ 1 Kg
+                </span>
+            </div>
+
+            <!-- พื้นที่จัดวางปุ่ม 2 ปุ่มขนาดใหญ่ (Responsive) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                
+                <!-- ปุ่มที่ 1: บันทึกตรวจเช็คเครื่องจักร (AM) -->
+                <button id="btnOne" type="button" data-theme="cyan"
+                    class="hero-btn btn-theme-1 group rounded-3xl p-6 text-left text-white flex flex-col justify-between min-h-[175px] focus:outline-none focus:ring-4 focus:ring-sky-300/60">
+                    <div class="flex items-start justify-between w-full mb-5">
+                        <!-- ไอคอน Clipboard Check -->
+                        <div class="w-13 h-13 p-3 rounded-2xl bg-white/25 border border-white/40 flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0118 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3l1.5 1.5 3-3.75"></path>
+                            </svg>
+                        </div>
+                        <!-- ป้ายสถานะลิงก์ -->
+                        <span id="statusBadge1" class="px-3 py-1 rounded-full text-[11px] font-medium bg-white/25 border border-white/40 backdrop-blur-md">
+                            AM Form
+                        </span>
+                    </div>
+                    <div>
+                        <div class="text-lg sm:text-xl font-bold tracking-wide flex items-center justify-between gap-2">
+                            <span id="btnTitle1" class="leading-snug">บันทึกตรวจเช็คเครื่องจักร (AM)</span>
+                            <svg class="w-5 h-5 shrink-0 opacity-85 transition-transform duration-300 group-hover:translate-x-1.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+                            </svg>
+                        </div>
+                        <p class="text-sky-50/90 text-xs sm:text-sm font-light mt-1.5 leading-relaxed">
+                            แบบฟอร์มตรวจเช็คเครื่องบรรจุ 1 Kg ประจำวัน
+                        </p>
+                    </div>
+                </button>
+
+                <!-- ปุ่มที่ 2: บันทึกเหตุขัดข้อง (Downtime) -->
+                <button id="btnTwo" type="button" data-theme="pink"
+                    class="hero-btn btn-theme-2 group rounded-3xl p-6 text-left text-white flex flex-col justify-between min-h-[175px] focus:outline-none focus:ring-4 focus:ring-pink-300/60">
+                    <div class="flex items-start justify-between w-full mb-5">
+                        <!-- ไอคอน Wrench / Maintenance -->
+                        <div class="w-13 h-13 p-3 rounded-2xl bg-white/25 border border-white/40 flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z"></path>
+                            </svg>
+                        </div>
+                        <!-- ป้ายสถานะลิงก์ -->
+                        <span id="statusBadge2" class="px-3 py-1 rounded-full text-[11px] font-medium bg-white/25 border border-white/40 backdrop-blur-md">
+                            Downtime
+                        </span>
+                    </div>
+                    <div>
+                        <div class="text-lg sm:text-xl font-bold tracking-wide flex items-center justify-between gap-2">
+                            <span id="btnTitle2" class="leading-snug">บันทึกเหตุขัดข้อง (Downtime)</span>
+                            <svg class="w-5 h-5 shrink-0 opacity-85 transition-transform duration-300 group-hover:translate-x-1.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+                            </svg>
+                        </div>
+                        <p class="text-pink-50/90 text-xs sm:text-sm font-light mt-1.5 leading-relaxed">
+                            แจ้งเครื่องจักรหยุดทำงาน / บันทึกอาการเสีย
+                        </p>
+                    </div>
+                </button>
+
+            </div>
+
+            <!-- ส่วนท้ายของการ์ด -->
+            <div class="mt-8 pt-5 border-t border-slate-400/20 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
+                <span class="opacity-85">1 Kg Packing Machine Portal</span>
+                <button id="footerSettingsBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/45 hover:bg-white/75 dark:bg-white/10 dark:hover:bg-white/20 border border-white/60 dark:border-white/15 transition-all duration-200 active:scale-95 text-slate-700 dark:text-slate-200 font-medium">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"></path>
+                    </svg>
+                    จัดการลิงก์แบบฟอร์ม
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Modal ตั้งค่าลิงก์แบบฟอร์ม (Glassmorphism Modal) -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 glass-modal-backdrop opacity-0" aria-hidden="true">
+        <div id="settingsPanel" class="glass-modal-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 text-left transform scale-95 opacity-0">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800 dark:text-white">ตั้งค่าลิงก์แบบฟอร์ม</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">บันทึกค่าลงในเบราว์เซอร์เครื่องนี้อัตโนมัติ (localStorage)</p>
+                </div>
+                <button id="closeSettingsBtn" type="button" aria-label="ปิดหน้าต่าง"
+                    class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-200/60 hover:bg-slate-300/70 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="settingsForm" class="space-y-5">
+                <!-- ตั้งค่าปุ่มที่ 1 -->
+                <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/25 space-y-3">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-cyan-300">
+                        ปุ่มที่ 1 (โทนสีฟ้า-คราม)
+                    </div>
+                    <div>
+                        <label for="inputTitle1" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">ชื่อปุ่มที่ 1</label>
+                        <input id="inputTitle1" type="text" required
+                            class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                            placeholder="เช่น บันทึกตรวจเช็คเครื่องจักร (AM)">
+                    </div>
+                    <div>
+                        <label for="inputUrl1" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">ลิงก์แบบฟอร์มที่ 1 (URL)</label>
+                        <input id="inputUrl1" type="url"
+                            class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                            placeholder="https://docs.google.com/forms/...">
+                    </div>
+                </div>
+
+                <!-- ตั้งค่าปุ่มที่ 2 -->
+                <div class="p-4 rounded-2xl bg-pink-500/10 border border-pink-400/25 space-y-3">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-pink-700 dark:text-pink-300">
+                        ปุ่มที่ 2 (โทนสีชมพู-ม่วง)
+                    </div>
+                    <div>
+                        <label for="inputTitle2" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">ชื่อปุ่มที่ 2</label>
+                        <input id="inputTitle2" type="text" required
+                            class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                            placeholder="เช่น บันทึกเหตุขัดข้อง (Downtime)">
+                    </div>
+                    <div>
+                        <label for="inputUrl2" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">ลิงก์แบบฟอร์มที่ 2 (URL)</label>
+                        <input id="inputUrl2" type="url"
+                            class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                            placeholder="https://docs.google.com/forms/...">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-2">
+                    <button id="resetDefaultBtn" type="button"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10 transition">
+                        คืนค่าเริ่มต้น
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-pink-500 hover:opacity-95 shadow-lg shadow-indigo-500/25 active:scale-95 transition">
+                        บันทึกการตั้งค่า
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- แถบแจ้งเตือน Toast แบบกระจกใส (Interactive Feedback) -->
+    <div id="toast" role="status" aria-live="polite"
+        class="glass-toast toast-hidden fixed bottom-6 left-1/2 z-50 px-5 py-3 rounded-2xl flex items-center gap-3 min-w-[260px] max-w-[92vw]">
+        <span id="toastDot" class="w-3 h-3 rounded-full shrink-0 bg-cyan-400 shadow-sm"></span>
+        <p id="toastMessage" class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100"></p>
+    </div>
+
+    <script>
+        (function () {
+            // ==========================================
+            // การตั้งค่าลิงก์เริ่มต้น (สามารถนำลิงก์ Google Forms / Microsoft Forms มาวางที่นี่ได้เลย)
+            // ==========================================
+            const DEFAULT_CONFIG = {
+                FORM_1_TITLE: 'บันทึกตรวจเช็คเครื่องจักร (AM)',
+                FORM_1_URL: '', // ตัวอย่าง: 'https://docs.google.com/forms/d/e/xxx/viewform'
+                FORM_2_TITLE: 'บันทึกเหตุขัดข้อง (Downtime)',
+                FORM_2_URL: ''  // ตัวอย่าง: 'https://docs.google.com/forms/d/e/yyy/viewform'
+            };
+
+            const STORAGE_KEY = 'packing_1kg_portal_config_v1';
+
+            // โหลดค่า Config จาก localStorage (หากมี)
+            function loadConfig() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+                    }
+                } catch (err) {
+                    console.warn('ไม่สามารถอ่าน localStorage ได้:', err);
+                }
+                return { ...DEFAULT_CONFIG };
+            }
+
+            let config = loadConfig();
+
+            const state = {
+                isDark: false,
+                toastTimer: null
+            };
+
+            // อ้างอิงองค์ประกอบ DOM
+            const body = document.body;
+            const htmlEl = document.documentElement;
+            const themeToggle = document.getElementById('themeToggle');
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            const themeLabel = document.getElementById('themeLabel');
+            const liveClock = document.getElementById('liveClock');
+
+            const tiltCard = document.getElementById('tiltCard');
+            const btnOne = document.getElementById('btnOne');
+            const btnTwo = document.getElementById('btnTwo');
+            const btnTitle1 = document.getElementById('btnTitle1');
+            const btnTitle2 = document.getElementById('btnTitle2');
+            const statusBadge1 = document.getElementById('statusBadge1');
+            const statusBadge2 = document.getElementById('statusBadge2');
+
+            // Modal elements
+            const openSettingsBtn = document.getElementById('openSettingsBtn');
+            const footerSettingsBtn = document.getElementById('footerSettingsBtn');
+            const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+            const settingsModal = document.getElementById('settingsModal');
+            const settingsPanel = document.getElementById('settingsPanel');
+            const settingsForm = document.getElementById('settingsForm');
+            const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+            const inputTitle1 = document.getElementById('inputTitle1');
+            const inputUrl1 = document.getElementById('inputUrl1');
+            const inputTitle2 = document.getElementById('inputTitle2');
+            const inputUrl2 = document.getElementById('inputUrl2');
+
+            const toast = document.getElementById('toast');
+            const toastDot = document.getElementById('toastDot');
+            const toastMessage = document.getElementById('toastMessage');
+
+            // ==========================================
+            // 0. นาฬิกาและวันที่ภาษาไทยแบบ Real-time
+            // ==========================================
+            function updateThaiClock() {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('th-TH', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+                const timeStr = now.toLocaleTimeString('th-TH', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+                liveClock.textContent = `${dateStr} • ${timeStr} น.`;
+            }
+            updateThaiClock();
+            setInterval(updateThaiClock, 1000);
+
+            // อัปเดต UI จากค่า Config
+            function applyConfigToUI() {
+                btnTitle1.textContent = config.FORM_1_TITLE || DEFAULT_CONFIG.FORM_1_TITLE;
+                btnTitle2.textContent = config.FORM_2_TITLE || DEFAULT_CONFIG.FORM_2_TITLE;
+                statusBadge1.textContent = config.FORM_1_URL ? 'เชื่อมต่อลิงก์แล้ว' : 'AM Form';
+                statusBadge2.textContent = config.FORM_2_URL ? 'เชื่อมต่อลิงก์แล้ว' : 'Downtime';
+            }
+            applyConfigToUI();
+
+            // ==========================================
+            // 1. ระบบสลับโหมด สว่าง / มืด
+            // ==========================================
+            themeToggle.addEventListener('click', () => {
+                state.isDark = !state.isDark;
+                if (state.isDark) {
+                    body.classList.remove('light-mode');
+                    body.classList.add('dark-mode');
+                    htmlEl.classList.add('dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                    moonIcon.classList.add('flex');
+                    themeLabel.textContent = 'โหมดมืด';
+                } else {
+                    body.classList.remove('dark-mode');
+                    body.classList.add('light-mode');
+                    htmlEl.classList.remove('dark');
+                    moonIcon.classList.add('hidden');
+                    moonIcon.classList.remove('flex');
+                    sunIcon.classList.remove('hidden');
+                    themeLabel.textContent = 'โหมดสว่าง';
+                }
+            });
+
+            // ==========================================
+            // 2. เอฟเฟกต์การ์ดเอียงตามเมาส์แบบ 3D Tilt เบาๆ
+            // ==========================================
+            const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+            if (!isTouchDevice && tiltCard) {
+                tiltCard.addEventListener('mousemove', (e) => {
+                    const rect = tiltCard.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    // จำกัดองศาการเอียงให้นุ่มนวลและดูพรีเมียม
+                    const rotateX = ((y - centerY) / centerY) * -5;
+                    const rotateY = ((x - centerX) / centerX) * 5;
+
+                    tiltCard.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+                });
+
+                tiltCard.addEventListener('mouseleave', () => {
+                    tiltCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                });
+            }
+
+            // ==========================================
+            // 3. ระบบอนุภาคประกายดาวและคอนเฟตติ (Canvas 60fps)
+            // ==========================================
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let animationId = null;
+
+            function resizeCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = window.innerWidth * dpr;
+                canvas.height = window.innerHeight * dpr;
+                ctx.scale(dpr, dpr);
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            const palettes = {
+                cyan: ['#22d3ee', '#38bdf8', '#6366f1', '#a5f3fc', '#ffffff'],
+                pink: ['#f472b6', '#c084fc', '#fb7185', '#fdba74', '#ffffff']
+            };
+
+            function spawnParticles(x, y, theme) {
+                const colors = palettes[theme] || palettes.cyan;
+                const count = 26;
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                    const speed = 2.8 + Math.random() * 6.2;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1.5,
+                        size: 3 + Math.random() * 4.5,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        alpha: 1,
+                        decay: 0.018 + Math.random() * 0.018,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotationSpeed: (Math.random() - 0.5) * 0.2,
+                        shape: Math.random() > 0.45 ? 'star' : 'circle'
+                    });
+                }
+                if (!animationId) {
+                    animateParticles();
+                }
+            }
+
+            function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+                let rot = (Math.PI / 2) * 3;
+                let step = Math.PI / spikes;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    ctx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
+                    rot += step;
+                    ctx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
+                    rot += step;
+                }
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.16; // แรงโน้มถ่วงเบาๆ
+                    p.vx *= 0.98;
+                    p.alpha -= p.decay;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+
+                    if (p.shape === 'star') {
+                        drawStar(ctx, 0, 0, 4, p.size * 1.4, p.size * 0.5);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                if (particles.length > 0) {
+                    animationId = requestAnimationFrame(animateParticles);
+                } else {
+                    animationId = null;
+                }
+            }
+
+            // ==========================================
+            // 4. เอฟเฟกต์ Ripple + อัปเดตตัวนับ + Toast แจ้งเตือน
+            // ==========================================
+            function createRipple(button, event) {
+                const rect = button.getBoundingClientRect();
+                const diameter = Math.max(rect.width, rect.height);
+                const radius = diameter / 2;
+
+                const clientX = event.clientX || rect.left + rect.width / 2;
+                const clientY = event.clientY || rect.top + rect.height / 2;
+
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                ripple.style.width = `${diameter}px`;
+                ripple.style.height = `${diameter}px`;
+                ripple.style.left = `${clientX - rect.left - radius}px`;
+                ripple.style.top = `${clientY - rect.top - radius}px`;
+
+                button.appendChild(ripple);
+                ripple.addEventListener('animationend', () => ripple.remove());
+
+                return { x: clientX, y: clientY };
+            }
+
+            function triggerBadgePop(el) {
+                el.classList.remove('badge-pop');
+                void el.offsetWidth; // รีเซ็ตแอนิเมชัน
+                el.classList.add('badge-pop');
+            }
+
+            function showToast(message, theme) {
+                toastMessage.textContent = message;
+                if (theme === 'cyan') {
+                    toastDot.className = 'w-3 h-3 rounded-full shrink-0 bg-gradient-to-r from-cyan-400 to-indigo-500 shadow-sm';
+                } else if (theme === 'pink') {
+                    toastDot.className = 'w-3 h-3 rounded-full shrink-0 bg-gradient-to-r from-pink-400 to-purple-500 shadow-sm';
+                } else {
+                    toastDot.className = 'w-3 h-3 rounded-full shrink-0 bg-slate-400 shadow-sm';
+                }
+
+                toast.classList.remove('toast-hidden');
+                toast.classList.add('toast-visible');
+
+                clearTimeout(state.toastTimer);
+                state.toastTimer = setTimeout(() => {
+                    toast.classList.remove('toast-visible');
+                    toast.classList.add('toast-hidden');
+                }, 3200);
+            }
+
+            // ฟังก์ชันจัดการเมื่อกดปุ่มหลักทั้ง 2 ปุ่ม
+            function handleFormButtonClick(button, event, title, url, theme) {
+                const coords = createRipple(button, event);
+                spawnParticles(coords.x, coords.y, theme);
+
+                const cleanUrl = (url || '').trim();
+                if (cleanUrl) {
+                    showToast(`กำลังเปิด "${title}" ในแท็บใหม่...`, theme);
+                    setTimeout(() => {
+                        window.open(cleanUrl, '_blank', 'noopener,noreferrer');
+                    }, 260);
+                } else {
+                    showToast(`กำลังเปิด "${title}" (ยังไม่ได้ตั้งค่าลิงก์ — กด "ตั้งค่าลิงก์" ด้านบนเพื่อใส่ URL)`, theme);
+                }
+            }
+
+            // กดปุ่มที่ 1: บันทึกตรวจเช็คเครื่องจักร (AM)
+            btnOne.addEventListener('click', (e) => {
+                handleFormButtonClick(btnOne, e, config.FORM_1_TITLE, config.FORM_1_URL, 'cyan');
+            });
+
+            // กดปุ่มที่ 2: บันทึกเหตุขัดข้อง (Downtime)
+            btnTwo.addEventListener('click', (e) => {
+                handleFormButtonClick(btnTwo, e, config.FORM_2_TITLE, config.FORM_2_URL, 'pink');
+            });
+
+            // ==========================================
+            // 5. ระบบ Modal ตั้งค่าลิงก์ (บันทึกใน localStorage)
+            // ==========================================
+            function openModal() {
+                inputTitle1.value = config.FORM_1_TITLE;
+                inputUrl1.value = config.FORM_1_URL;
+                inputTitle2.value = config.FORM_2_TITLE;
+                inputUrl2.value = config.FORM_2_URL;
+
+                settingsModal.classList.remove('hidden');
+                settingsModal.classList.add('flex');
+                settingsModal.setAttribute('aria-hidden', 'false');
+
+                requestAnimationFrame(() => {
+                    settingsModal.classList.remove('opacity-0');
+                    settingsPanel.classList.remove('scale-95', 'opacity-0');
+                    settingsPanel.classList.add('scale-100', 'opacity-100');
+                });
+            }
+
+            function closeModal() {
+                settingsModal.classList.add('opacity-0');
+                settingsPanel.classList.remove('scale-100', 'opacity-100');
+                settingsPanel.classList.add('scale-95', 'opacity-0');
+                settingsModal.setAttribute('aria-hidden', 'true');
+
+                setTimeout(() => {
+                    settingsModal.classList.add('hidden');
+                    settingsModal.classList.remove('flex');
+                }, 300);
+            }
+
+            openSettingsBtn.addEventListener('click', openModal);
+            footerSettingsBtn.addEventListener('click', openModal);
+            closeSettingsBtn.addEventListener('click', closeModal);
+
+            settingsModal.addEventListener('click', (e) => {
+                if (e.target === settingsModal) closeModal();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !settingsModal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+            settingsForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                config = {
+                    FORM_1_TITLE: inputTitle1.value.trim() || DEFAULT_CONFIG.FORM_1_TITLE,
+                    FORM_1_URL: inputUrl1.value.trim(),
+                    FORM_2_TITLE: inputTitle2.value.trim() || DEFAULT_CONFIG.FORM_2_TITLE,
+                    FORM_2_URL: inputUrl2.value.trim()
+                };
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+                } catch (err) {
+                    console.warn('ไม่สามารถบันทึก localStorage ได้:', err);
+                }
+                applyConfigToUI();
+                closeModal();
+                showToast('บันทึกการตั้งค่าลิงก์แบบฟอร์มเรียบร้อยแล้ว', 'cyan');
+            });
+
+            resetDefaultBtn.addEventListener('click', () => {
+                config = { ...DEFAULT_CONFIG };
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (err) {
+                    console.warn('ไม่สามารถลบ localStorage ได้:', err);
+                }
+                inputTitle1.value = config.FORM_1_TITLE;
+                inputUrl1.value = config.FORM_1_URL;
+                inputTitle2.value = config.FORM_2_TITLE;
+                inputUrl2.value = config.FORM_2_URL;
+                applyConfigToUI();
+                showToast('คืนค่าเริ่มต้นเรียบร้อยแล้ว', 'neutral');
+            });
+        })();
+    </script>
+</body>
+</html>

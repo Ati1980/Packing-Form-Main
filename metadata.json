@@ -1,0 +1,6 @@
+{
+  "name": "ระบบบันทึกแบบฟอร์ม เครื่องบรรจุ 1 Kg",
+  "description": "หน้าเว็บหลักสำหรับเข้าถึงและกดลิงก์บันทึกแบบฟอร์มประจำเครื่องบรรจุขนาด 1 Kg ทั้ง 2 ลิงก์",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
